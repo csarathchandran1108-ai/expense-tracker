@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker — Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="ui-fx.js"></script>
+  <style>
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 22px 44px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 60;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 22px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 8px 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .logo-text {
+      font-weight: 750;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-add-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 12px 4px 5px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.25s var(--ease-spring);
+    }
+    .profile-chip:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      color: #fff;
+      font-weight: 750;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 84px;
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      transition: all 0.24s var(--ease-spring);
+    }
+
+    .nav-item:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+      transform: translateX(3px);
+    }
+
+    .nav-item.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: 0 10px 24px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--glass-border);
+      margin: 8px 4px;
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      background: var(--expense-bg);
+      color: var(--expense);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      transition: all 0.2s ease;
+    }
+    .logout-btn:hover {
+      background: rgba(251, 113, 133, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .page {
+      display: none;
+      animation: pageIn 0.35s var(--ease-spring);
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+      font-size: 1.65rem;
+      font-weight: 760;
+      letter-spacing: -0.025em;
+    }
+
+    .page-header p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .bento-top {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bento-mid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      border-radius: var(--radius-xl);
+      padding: 22px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-balance-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+    }
+
+    [data-theme="boardroom"] .hero-balance-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.86), rgba(255,255,255,0.52));
+    }
+
+    .stat-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .hero-amount {
+      font-size: clamp(1.9rem, 3vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 8px 0 12px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 650;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+    .badge-pill.pos { background: var(--income-bg); color: var(--income); border-color: rgba(52,211,153,0.3); }
+    .badge-pill.neg { background: var(--expense-bg); color: var(--expense); border-color: rgba(251,113,133,0.3); }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-spark {
+      width: 100%;
+      height: 44px;
+      display: block;
+      margin: 2px 0;
+    }
+
+    .pulse-stage {
+      position: relative;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .pulse-svg {
+      width: 100%;
+      height: 155px;
+      display: block;
+      overflow: visible;
+    }
+
+    .pulse-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pulse-mini {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 780;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.inc { color: var(--income); }
+    .stat-value.exp { color: var(--expense); }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+    }
+
+    .donut-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-seg {
+      transition: stroke-width 0.25s var(--ease-spring), opacity 0.2s ease;
+      cursor: pointer;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 16px;
+    }
+
+    .donut-center small {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .donut-center strong {
+      font-size: 1.02rem;
+      font-weight: 760;
+      margin-top: 2px;
+    }
+
+    .legend-list {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.83rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .legend-row:hover {
+      border-color: var(--glass-border);
+      background: var(--glass-bg-hover);
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      height: 11px;
+      border-radius: 99px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.55s var(--ease-spring);
+    }
+    .bar-fill.inc { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-fill.exp { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+    .tx-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      transition: transform 0.22s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+    .tx-item:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .tx-meta strong {
+      display: block;
+      font-size: 0.93rem;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta small {
+      color: var(--text-muted);
+      font-size: 0.77rem;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-weight: 730;
+      font-size: 0.95rem;
+    }
+    .tx-item.income .tx-amount { color: var(--income); }
+    .tx-item.expense .tx-amount { color: var(--expense); }
+
+    .delete-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+    .delete-btn:hover {
+      background: var(--expense-bg);
+      border-color: rgba(251,113,133,0.3);
+      color: var(--expense);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 12px;
+      font-size: 0.9rem;
+    }
+
+    .tx-layout {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .type-pill {
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      transition: all 0.22s var(--ease-spring);
+    }
+    .type-pill.active.expense {
+      background: var(--expense-bg);
+      color: var(--expense);
+      border-color: rgba(251,113,133,0.45);
+    }
+    .type-pill.active.income {
+      background: var(--income-bg);
+      color: var(--income);
+      border-color: rgba(52,211,153,0.45);
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .preset-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .preset-chip:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s var(--ease-spring);
+    }
+    .chip:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+    }
+    .chip.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: rgba(255,255,255,0.35);
+      box-shadow: 0 6px 16px var(--accent-glow);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 150px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .filters button {
+      flex: 1;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 650;
+      transition: all 0.2s ease;
+    }
+    .filters button.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .analytics-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .cat-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .graph-controls {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+    }
+
+    .graph-tab {
+      padding: 6px 13px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 650;
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .graph-tab.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .graph-stage {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      margin-top: 6px;
+    }
+
+    .graph-svg {
+      width: 100%;
+      height: 300px;
+      display: block;
+      overflow: visible;
+    }
+
+    .graph-gridline {
+      stroke: var(--glass-border);
+      stroke-dasharray: 4 5;
+      stroke-width: 1;
+    }
+
+    .graph-axis-text {
+      fill: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+    }
+
+    .graph-node {
+      transition: r 0.2s var(--ease-spring), opacity 0.2s ease;
+      cursor: pointer;
+    }
+
+    .graph-bar {
+      transition: opacity 0.2s ease, transform 0.25s var(--ease-spring);
+      cursor: pointer;
+    }
+
+    .graph-bar:hover {
+      opacity: 0.92;
+      filter: brightness(1.15);
+    }
+
+    .graph-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-shadow-sm);
+      font-size: 0.8rem;
+      opacity: 0;
+      transform: translate(-50%, -110%);
+      transition: opacity 0.16s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .graph-tooltip.visible {
+      opacity: 1;
+    }
+
+    .graph-x-icons {
+      display: grid;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 0 28px 0 64px;
+    }
+
+    .graph-x-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--accent-1);
+      flex-shrink: 0;
+    }
+
+    .mobile-dock button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .profile-wrap {
+      max-width: 600px;
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .avatar.big {
+      width: 66px;
+      height: 66px;
+      font-size: 1.45rem;
+    }
+
+    .save-msg {
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+    .save-msg.ok { color: var(--income); }
+    .save-msg.error { color: var(--expense); }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 26px 12px 10px;
+    }
+
+    .mobile-dock {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .bento-top { grid-template-columns: 1fr 1fr; }
+      .hero-balance-card { grid-column: span 2; }
+      .bento-mid, .tx-layout { grid-template-columns: 1fr; }
+      .analytics-stats { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell { padding: 12px 12px 94px; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .bento-top { grid-template-columns: 1fr; }
+      .hero-balance-card { grid-column: span 1; }
+      .quick-add-btn { display: none; }
+      .mobile-dock {
+        position: fixed;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        z-index: 80;
+        display: flex;
+        justify-content: space-around;
+        padding: 8px;
+        border-radius: var(--radius-pill);
+      }
+      .mobile-dock button {
+        flex: 1;
+        padding: 9px 6px;
+        border: none;
+        border-radius: var(--radius-pill);
+        background: transparent;
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: 0.76rem;
+        font-weight: 650;
+      }
+      .mobile-dock button.active {
+        background: var(--accent-grad);
+        color: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar glass glass-strong">
+      <div class="topbar-left">
+        <div class="logo-badge">₹</div>
+        <span class="logo-text">Expense Tracker</span>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn-primary quick-add-btn" onclick="goTo('transactions'); setTimeout(() => document.getElementById('text').focus(), 80);"><span data-ico="plus" style="display:inline-flex"></span> Add Expense</button>
+        <div id="fxMount"></div>
+        <button type="button" class="profile-chip" onclick="goTo('profile')">
+          <div class="avatar" id="chipAvatar">U</div>
+          <span id="chipName">User</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar glass glass-strong">
+        <a href="#" class="nav-item active" data-page="dashboard" onclick="goTo('dashboard'); return false;"><span data-ico="dashboard" style="display:inline-flex"></span> Dashboard</a>
+        <a href="#" class="nav-item" data-page="transactions" onclick="goTo('transactions'); return false;"><span data-ico="transactions" style="display:inline-flex"></span> Transactions</a>
+        <a href="#" class="nav-item" data-page="analytics" onclick="goTo('analytics'); return false;"><span data-ico="analytics" style="display:inline-flex"></span> Analytics</a>
+        <a href="#" class="nav-item" data-page="profile" onclick="goTo('profile'); return false;"><span data-ico="profile" style="display:inline-flex"></span> Profile</a>
+        <div class="sidebar-divider"></div>
+        <button type="button" class="logout-btn" onclick="logout()"><span data-ico="logout" style="display:inline-flex"></span> Log Out</button>
+      </aside>
+
+      <main class="main">
+        <section class="page active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <h1 id="greetingHeading">Financial Overview</h1>
+              <p>Real-time snapshot of your income, spending, and savings rate.</p>
+            </div>
+            <span class="badge-pill tabular" id="txCountBadge">0 Transactions</span>
+          </div>
+
+          <div class="bento-top" data-tile-grid="bento-top">
+            <div class="card glass glass-interactive hero-balance-card" data-tile-id="balance">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span class="stat-eyebrow">Net Balance</span>
+                  <span class="badge-pill pos" id="savingsBadge">0% Saved</span>
+                </div>
+                <div class="hero-amount tabular" id="balance">₹0</div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn-glass" onclick="goTo('transactions')">+ Record Entry</button>
+                <button type="button" class="btn-glass" onclick="goTo('analytics')">View Breakdown →</button>
+              </div>
+            </div>
+
+            <div class="card glass glass-interactive stat-card" data-tile-id="income">
+              <span class="stat-eyebrow">Total Income</span>
+              <div class="stat-value inc tabular" id="income">₹0</div>
+              <svg class="kpi-spark" id="incSparkSvg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <span class="badge-pill pos" id="incRatioPill">0% of flow</span>
+            </div>
+
+            <div class="card glass glass-interactive stat-card" data-tile-id="expense">
+              <span class="stat-eyebrow">Total Expense</span>
+              <div class="stat-value exp tabular" id="expense">₹0</div>
+              <svg class="kpi-spark" id="expSparkSvg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <span class="badge-pill neg" id="expRatioPill">0% of flow</span>
+            </div>
+          </div>
+
+          <div class="bento-mid" data-tile-grid="bento-mid">
+            <div class="card glass glass-interactive" data-tile-id="donut">
+              <div class="card-title">
+                <span>Expense Breakdown</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);" id="donutHint">Hover a slice</span>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut-box">
+                  <svg viewBox="0 0 120 120" id="donutSvg"></svg>
+                  <div class="donut-center">
+                    <small id="donutCenterLabel">Total Spent</small>
+                    <strong class="tabular" id="donutCenterValue">₹0</strong>
+                  </div>
+                </div>
+                <div class="legend-list" id="donutLegend"></div>
+              </div>
+            </div>
+
+            <div class="card glass glass-interactive" data-tile-id="pulse">
+              <div class="card-title">
+                <span>Cashflow Pulse</span>
+                <span style="font-size:0.76rem; color:var(--text-muted);" id="pulseLegendHint">Cumulative Flow</span>
+              </div>
+              <div class="pulse-stage">
+                <div class="graph-tooltip" id="pulseTooltip"></div>
+                <svg class="pulse-svg" id="pulseSvg" viewBox="0 0 380 155" preserveAspectRatio="none"></svg>
+              </div>
+              <div class="pulse-pills">
+                <div class="pulse-mini">
+                  <span style="color:var(--text-secondary);">Income</span>
+                  <strong class="tabular" style="color:var(--income);" id="incPct">₹0</strong>
+                </div>
+                <div class="pulse-mini">
+                  <span style="color:var(--text-secondary);">Expense</span>
+                  <strong class="tabular" style="color:var(--expense);" id="expPct">₹0</strong>
+                </div>
+              </div>
+              <div style="padding:10px 13px; border-radius:var(--radius-md); background:var(--glass-bg); border:1px solid var(--glass-border); font-size:0.82rem; color:var(--text-secondary);" id="pulseTip">
+                Add your first transaction to see live cashflow insights.
+              </div>
+            </div>
+          </div>
+
+          <div class="card glass glass-interactive">
+            <div class="card-title">
+              <span>Recent Transactions</span>
+              <button type="button" class="btn-glass" style="padding:6px 12px; font-size:0.78rem;" onclick="goTo('transactions')">Manage All</button>
+            </div>
+            <ul class="tx-list" id="dashList"></ul>
+          </div>
+        </section>
+
+        <section class="page" id="page-transactions">
+          <div class="page-header">
+            <div>
+              <h1>Transactions</h1>
+              <p>Tap a category chip, pick an amount, and log in seconds.</p>
+            </div>
+            <button type="button" class="btn-glass" onclick="exportCsv()"><span data-ico="download" style="display:inline-flex"></span> Export CSV</button>
+          </div>
+
+          <div class="tx-layout" data-tile-grid="tx-layout">
+            <div class="card glass glass-interactive" data-tile-id="tx-new">
+              <div class="card-title"><span>New Entry</span></div>
+              <form id="form">
+                <div class="type-toggle">
+                  <button type="button" class="type-pill active expense" data-type-btn="expense">− Expense</button>
+                  <button type="button" class="type-pill income" data-type-btn="income">+ Income</button>
+                </div>
+                <input type="hidden" id="type" value="expense">
+
+                <div class="field">
+                  <label for="text">Description</label>
+                  <input type="text" id="text" placeholder="e.g. Coffee, Metro pass, Freelance" required>
+                </div>
+
+                <div class="field">
+                  <label for="amount">Amount (₹)</label>
+                  <input type="number" id="amount" placeholder="0.00" step="0.01" min="0.01" required>
+                  <div class="preset-row">
+                    <button type="button" class="preset-chip" data-add="100">+₹100</button>
+                    <button type="button" class="preset-chip" data-add="500">+₹500</button>
+                    <button type="button" class="preset-chip" data-add="1000">+₹1,000</button>
+                    <button type="button" class="preset-chip" data-add="5000">+₹5,000</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Category</label>
+                  <input type="hidden" id="category" value="Food">
+                  <div class="cat-grid" id="catGrid"></div>
+                </div>
+
+                <button class="btn-primary" type="submit">Save Transaction ✓</button>
+              </form>
+            </div>
+
+            <div class="card glass glass-interactive" data-tile-id="tx-history">
+              <div class="card-title">
+                <span>History</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);" id="filteredCount">0 items</span>
+              </div>
+              <div class="toolbar">
+                <input type="search" id="searchInput" placeholder="Search description or category…">
+              </div>
+              <div class="filters">
+                <button type="button" class="active" data-filter="all">All</button>
+                <button type="button" data-filter="income">Income</button>
+                <button type="button" data-filter="expense">Expense</button>
+              </div>
+              <ul class="tx-list" id="list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-analytics">
+          <div class="page-header">
+            <div>
+              <h1>Spending Analytics</h1>
+              <p>Deep dive into where your money goes across categories.</p>
+            </div>
+          </div>
+
+          <div class="analytics-stats" data-tile-grid="analytics-stats">
+            <div class="card glass glass-interactive stat-card" data-tile-id="an-top">
+              <span class="stat-eyebrow">Top Expense Category</span>
+              <div class="stat-value" id="topCatValue">—</div>
+              <span class="badge-pill" id="topCatShare">No expenses yet</span>
+            </div>
+            <div class="card glass glass-interactive stat-card" data-tile-id="an-avg">
+              <span class="stat-eyebrow">Average Expense</span>
+              <div class="stat-value exp tabular" id="avgExpValue">₹0</div>
+              <span class="badge-pill">Per expense entry</span>
+            </div>
+            <div class="card glass glass-interactive stat-card" data-tile-id="an-max">
+              <span class="stat-eyebrow">Largest Expense</span>
+              <div class="stat-value tabular" id="maxExpValue">₹0</div>
+              <span class="badge-pill" id="maxExpLabel">—</span>
+            </div>
+          </div>
+
+          <div class="card glass glass-interactive">
+            <div class="card-title">
+              <span>Spending Analytics Graph</span>
+              <div class="graph-controls" role="tablist" aria-label="Graph view mode">
+                <button type="button" class="graph-tab active" data-graph-mode="area">Area Trend</button>
+                <button type="button" class="graph-tab" data-graph-mode="bar">Category Graph</button>
+              </div>
+            </div>
+            <div class="graph-stage" id="analyticsGraphStage">
+              <div class="graph-tooltip" id="graphTooltip"></div>
+              <svg class="graph-svg" id="analyticsSvg" viewBox="0 0 760 290" preserveAspectRatio="none"></svg>
+              <div class="graph-x-icons" id="graphXLabels"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-profile">
+          <div class="page-header">
+            <div>
+              <h1>Profile</h1>
+              <p>Manage your account details.</p>
+            </div>
+          </div>
+
+          <div class="profile-wrap">
+            <div class="card glass glass-interactive">
+              <div class="profile-head">
+                <div class="avatar big" id="profAvatar">U</div>
+                <div>
+                  <h3 id="profName" style="font-size:1.25rem;">User</h3>
+                  <p id="profEmail" style="color:var(--text-secondary); font-size:0.9rem;">—</p>
+                  <p id="profSince" style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;"></p>
+                </div>
+              </div>
+
+              <form id="profileForm">
+                <div class="field">
+                  <label for="pfName">Full Name</label>
+                  <input type="text" id="pfName" required>
+                </div>
+                <div class="field">
+                  <label for="pfEmail">Email Address</label>
+                  <input type="email" id="pfEmail" required>
+                </div>
+                <div class="field">
+                  <label for="pfPassword">New Password (leave blank to keep current)</label>
+                  <input type="password" id="pfPassword" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" type="submit">Save Profile Changes</button>
+                <p class="save-msg" id="profileMsg"></p>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <footer>Expense Tracker — built by <strong>Sarath C</strong> © 2026</footer>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-dock glass glass-strong">
+    <button type="button" class="active" data-page="dashboard" onclick="goTo('dashboard')"><span data-ico="dashboard" style="display:inline-flex"></span> Home</button>
+    <button type="button" data-page="transactions" onclick="goTo('transactions')"><span data-ico="transactions" style="display:inline-flex"></span> Add</button>
+    <button type="button" data-page="analytics" onclick="goTo('analytics')"><span data-ico="analytics" style="display:inline-flex"></span> Stats</button>
+    <button type="button" data-page="profile" onclick="goTo('profile')"><span data-ico="profile" style="display:inline-flex"></span> Profile</button>
+  </nav>
+
+  <script>
+  (() => {
+    const { API, PAGE_BASE, ICONS } = window.ET;
+
+    const auth = JSON.parse(localStorage.getItem('auth') || 'null');
+    if (!auth || !auth.profile) {
+      window.location.href = PAGE_BASE + 'login.html';
+      return;
+    }
+
+    const CATEGORIES = [
+      { name: 'Food', icon: ICONS.catFood, color: '#fb7185' },
+      { name: 'Travel', icon: ICONS.catTravel, color: '#38bdf8' },
+      { name: 'Shopping', icon: ICONS.catShopping, color: '#c084fc' },
+      { name: 'Bills', icon: ICONS.catBills, color: '#fbbf24' },
+      { name: 'Entertainment', icon: ICONS.catEntertainment, color: '#f472b6' },
+      { name: 'Health', icon: ICONS.catHealth, color: '#34d399' },
+      { name: 'Education', icon: ICONS.catEducation, color: '#60a5fa' },
+      { name: 'Salary', icon: ICONS.catSalary, color: '#2dd4bf' },
+      { name: 'Other', icon: ICONS.catOther, color: '#94a3b8' }
+    ];
+
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.name, c]));
+    const storeKey = 'transactions_' + auth.profile.email;
+    let transactions = JSON.parse(localStorage.getItem(storeKey)) || [];
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let analyticsGraphMode = 'area';
+
+    const $ = id => document.getElementById(id);
+    const INR = new Intl.NumberFormat('en-IN', {
+      style: 'currency', currency: 'INR', maximumFractionDigits: 2
+    });
+
+    function goTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      $('page-' + page).classList.add('active');
+      document.querySelectorAll('[data-page]').forEach(el => {
+        el.classList.toggle('active', el.dataset.page === page);
+      });
+      if (page === 'profile') loadProfile();
+      if (page === 'analytics') renderAnalytics();
+    }
+    window.goTo = goTo;
+
+    function logout() {
+      localStorage.removeItem('auth');
+      window.location.href = PAGE_BASE + 'login.html';
+    }
+    window.logout = logout;
+
+    function initials(name) {
+      return (name || 'U').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function updateAvatars() {
+      const ini = initials(auth.profile.name);
+      $('profAvatar').textContent = ini;
+      $('chipAvatar').textContent = ini;
+      $('chipName').textContent = auth.profile.name;
+      const first = (auth.profile.name || 'Friend').trim().split(/\s+/)[0];
+      $('greetingHeading').textContent = `Welcome back, ${first}`;
+    }
+
+    function loadProfile() {
+      $('profName').textContent = auth.profile.name;
+      $('profEmail').textContent = auth.profile.email;
+      $('profSince').textContent = 'Member since ' +
+        new Date(auth.profile.createdAt || Date.now()).toLocaleDateString('en-IN');
+      $('pfName').value = auth.profile.name;
+      $('pfEmail').value = auth.profile.email;
+      updateAvatars();
+    }
+
+    $('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('profileMsg');
+      msg.className = 'save-msg';
+      msg.textContent = 'Saving…';
+      try {
+        const res = await fetch(API + '/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token: auth.token,
+            name: $('pfName').value,
+            email: $('pfEmail').value,
+            password: $('pfPassword').value || undefined
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const oldKey = 'transactions_' + auth.profile.email;
+          auth.profile = data.profile;
+          auth.token = data.token;
+          localStorage.setItem('auth', JSON.stringify(auth));
+          const newKey = 'transactions_' + auth.profile.email;
+          if (oldKey !== newKey) {
+            localStorage.setItem(newKey, JSON.stringify(transactions));
+          }
+          updateAvatars();
+          loadProfile();
+          $('pfPassword').value = '';
+          msg.className = 'save-msg ok';
+          msg.textContent = 'Profile updated ✓';
+        } else {
+          msg.className = 'save-msg error';
+          msg.textContent = data.error || 'Update failed';
+        }
+      } catch {
+        msg.className = 'save-msg error';
+        msg.textContent = 'Cannot reach server';
+      }
+    });
+
+    document.querySelectorAll('[data-type-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.typeBtn;
+        $('type').value = type;
+        document.querySelectorAll('[data-type-btn]').forEach(b => b.classList.toggle('active', b === btn));
+        if (type === 'income' && $('category').value === 'Food') selectCategory('Salary');
+        if (type === 'expense' && $('category').value === 'Salary') selectCategory('Food');
+      });
+    });
+
+    document.querySelectorAll('[data-add]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const current = parseFloat($('amount').value) || 0;
+        $('amount').value = (current + Number(btn.dataset.add)).toString();
+      });
+    });
+
+    function selectCategory(name) {
+      $('category').value = name;
+      document.querySelectorAll('#catGrid .chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.cat === name);
+      });
+    }
+
+    $('catGrid').innerHTML = CATEGORIES.map(c => `
+      <button type="button" class="chip ${c.name === 'Food' ? 'active' : ''}" data-cat="${c.name}">
+        ${c.icon} ${c.name}
+      </button>
+    `).join('');
+
+    $('catGrid').querySelectorAll('.chip').forEach(ch => {
+      ch.addEventListener('click', () => selectCategory(ch.dataset.cat));
+    });
+
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      transactions.push({
+        id: Date.now(),
+        text: $('text').value.trim(),
+        amount: +$('amount').value,
+        type: $('type').value,
+        category: $('category').value,
+        date: new Date().toLocaleDateString('en-IN')
+      });
+      saveAndRender();
+      $('form').reset();
+      $('type').value = document.querySelector('[data-type-btn].active').dataset.typeBtn;
+      $('text').focus();
+    });
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      saveAndRender();
+    }
+    window.deleteTransaction = deleteTransaction;
+
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    $('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderList();
+    });
+
+    function exportCsv() {
+      if (!transactions.length) return;
+      const now = new Date();
+      const pad2 = n => String(n).padStart(2, '0');
+      const fileDate = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+      const rows = [['Date', 'Description', 'Category', 'Type', 'Amount']];
+      transactions.forEach(t => {
+        const txDate = t.date || (t.id ? new Date(Number(t.id)).toLocaleDateString('en-IN') : fileDate);
+        const excelTextDate = `="${String(txDate).replace(/"/g, '""')}"`;
+        rows.push([
+          csvCell(excelTextDate),
+          csvCell(t.text),
+          csvCell(t.category || 'Other'),
+          csvCell(t.type),
+          t.amount
+        ]);
+      });
+
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `expenses-${fileDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    window.exportCsv = exportCsv;
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function txRow(t) {
+      const sign = t.type === 'income' ? '+' : '−';
+      const cat = CAT_MAP[t.category] || CAT_MAP.Other;
+      const li = document.createElement('li');
+      li.className = `tx-item ${t.type}`;
+      li.innerHTML = `
+        <div class="tx-left">
+          <div class="tx-icon" style="color:var(--accent-1)">${cat.icon}</div>
+          <div class="tx-meta">
+            <strong>${escapeHtml(t.text)}</strong>
+            <small>${escapeHtml(t.category || 'Other')} · ${escapeHtml(t.date)}</small>
+          </div>
+        </div>
+        <div class="tx-right">
+          <span class="tx-amount tabular">${sign} ${INR.format(t.amount)}</span>
+          <button type="button" class="delete-btn" aria-label="Delete transaction" onclick="deleteTransaction(${t.id})">&times;</button>
+        </div>
+      `;
+      return li;
+    }
+
+    function renderList() {
+      const list = $('list');
+      list.innerHTML = '';
+      const filtered = transactions.filter(t => {
+        const typeOk = currentFilter === 'all' || t.type === currentFilter;
+        const searchOk = !searchQuery ||
+          String(t.text).toLowerCase().includes(searchQuery) ||
+          String(t.category).toLowerCase().includes(searchQuery);
+        return typeOk && searchOk;
+      });
+      $('filteredCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+      if (!filtered.length) {
+        list.innerHTML = '<li class="empty">No matching transactions</li>';
+        return;
+      }
+      filtered.slice().reverse().forEach(t => list.appendChild(txRow(t)));
+    }
+
+    function renderDashList() {
+      const list = $('dashList');
+      list.innerHTML = '';
+      if (!transactions.length) {
+        list.innerHTML = '<li class="empty">No transactions yet — add your first entry!</li>';
+        return;
+      }
+      transactions.slice(-5).reverse().forEach(t => list.appendChild(txRow(t)));
+    }
+
+    function renderSparkline(svgEl, values, colorVar, gradId) {
+      const W = 200, H = 44;
+      if (!values.length) {
+        svgEl.innerHTML = `<line x1="2" y1="${H - 8}" x2="${W - 2}" y2="${H - 8}" stroke="var(--glass-border)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+        return;
+      }
+      const pts = values.length === 1 ? [0, values[0]] : values;
+      const max = Math.max(...pts, 1);
+      const step = (W - 12) / Math.max(pts.length - 1, 1);
+      const coords = pts.map((v, i) => ({
+        x: 6 + i * step,
+        y: 6 + (H - 12) * (1 - v / max)
+      }));
+      let d = `M ${coords[0].x} ${coords[0].y}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const cx = (coords[i].x + coords[i + 1].x) / 2;
+        d += ` C ${cx} ${coords[i].y}, ${cx} ${coords[i + 1].y}, ${coords[i + 1].x} ${coords[i + 1].y}`;
+      }
+      const area = `${d} L ${coords[coords.length - 1].x} ${H} L ${coords[0].x} ${H} Z`;
+      const last = coords[coords.length - 1];
+      svgEl.innerHTML = `
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(${colorVar})" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="var(${colorVar})" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="${area}" fill="url(#${gradId})"/>
+        <path d="${d}" fill="none" stroke="var(${colorVar})" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${last.x}" cy="${last.y}" r="3.5" fill="var(${colorVar})" stroke="#fff" stroke-width="1.4"/>
+      `;
+    }
+
+    function renderPulseGraph() {
+      const svg = $('pulseSvg');
+      const tip = $('pulseTooltip');
+      const W = 380, H = 155;
+      const pad = { top: 14, right: 14, bottom: 18, left: 46 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      if (!transactions.length) {
+        svg.innerHTML = `<line class="graph-gridline" x1="${pad.left}" y1="${pad.top + ch / 2}" x2="${W - pad.right}" y2="${pad.top + ch / 2}"/><text x="${W / 2}" y="${H / 2 + 4}" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-family="var(--font-sans)">Add entries to plot cashflow curve</text>`;
+        return;
+      }
+
+      let cumInc = 0, cumExp = 0;
+      const series = transactions.map(t => {
+        if (t.type === 'income') cumInc += t.amount;
+        else cumExp += t.amount;
+        return { text: t.text, date: t.date, inc: cumInc, exp: cumExp };
+      });
+      if (series.length === 1) {
+        series.unshift({ text: 'Start', date: series[0].date, inc: 0, exp: 0 });
+      }
+
+      const maxVal = Math.max(...series.map(s => Math.max(s.inc, s.exp)), 100);
+      const stepX = cw / Math.max(series.length - 1, 1);
+
+      const toCurve = (arr) => {
+        const pts = arr.map((v, i) => ({
+          x: pad.left + i * stepX,
+          y: pad.top + ch - (v / maxVal) * ch
+        }));
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const cx = (pts[i].x + pts[i + 1].x) / 2;
+          d += ` C ${cx} ${pts[i].y}, ${cx} ${pts[i + 1].y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
+        }
+        const area = `${d} L ${pts[pts.length - 1].x} ${pad.top + ch} L ${pts[0].x} ${pad.top + ch} Z`;
+        return { pts, d, area };
+      };
+
+      const incCurve = toCurve(series.map(s => s.inc));
+      const expCurve = toCurve(series.map(s => s.exp));
+
+      let grid = '';
+      for (let i = 0; i <= 2; i++) {
+        const v = (maxVal / 2) * i;
+        const y = pad.top + ch - (i / 2) * ch;
+        grid += `<line class="graph-gridline" x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}"/>`;
+        grid += `<text class="graph-axis-text" x="${pad.left - 8}" y="${y + 4}" text-anchor="end">${formatAxisRupee(v)}</text>`;
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="pulseIncGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--income)" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="var(--income)" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="pulseExpGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--expense)" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="var(--expense)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <path d="${incCurve.area}" fill="url(#pulseIncGrad)"/>
+        <path d="${expCurve.area}" fill="url(#pulseExpGrad)"/>
+        <path d="${incCurve.d}" fill="none" stroke="var(--income)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="${expCurve.d}" fill="none" stroke="var(--expense)" stroke-width="2.4" stroke-linecap="round"/>
+        ${series.map((s, i) => `
+          <g class="pulse-pt" data-idx="${i}">
+            <circle cx="${expCurve.pts[i].x}" cy="${expCurve.pts[i].y}" r="12" fill="transparent" style="cursor:pointer"/>
+            <circle cx="${incCurve.pts[i].x}" cy="${incCurve.pts[i].y}" r="3.5" fill="var(--income)" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="${expCurve.pts[i].x}" cy="${expCurve.pts[i].y}" r="3.5" fill="var(--expense)" stroke="#fff" stroke-width="1.3"/>
+          </g>
+        `).join('')}
+      `;
+
+      svg.querySelectorAll('.pulse-pt').forEach(el => {
+        const i = Number(el.dataset.idx);
+        const s = series[i];
+        const px = expCurve.pts[i].x;
+        const py = Math.min(incCurve.pts[i].y, expCurve.pts[i].y);
+        el.addEventListener('mouseenter', () => {
+          tip.innerHTML = `
+            <div style="font-weight:700;margin-bottom:2px;">${escapeHtml(s.text)}</div>
+            <div style="color:var(--income);font-size:0.76rem;" class="tabular">In: ${INR.format(s.inc)}</div>
+            <div style="color:var(--expense);font-size:0.76rem;" class="tabular">Out: ${INR.format(s.exp)}</div>
+          `;
+          tip.style.left = Math.min(Math.max((px / W) * 100, 18), 82) + '%';
+          tip.style.top = Math.max(py, 36) + 'px';
+          tip.classList.add('visible');
+        });
+        el.addEventListener('mouseleave', () => tip.classList.remove('visible'));
+      });
+    }
+
+    function renderSummary() {
+      const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const bal = income - expense;
+
+      $('income').textContent = INR.format(income);
+      $('expense').textContent = INR.format(expense);
+      $('balance').textContent = INR.format(bal);
+      $('txCountBadge').textContent = `${transactions.length} ${transactions.length === 1 ? 'Transaction' : 'Transactions'}`;
+
+      const total = income + expense;
+      const incPct = total ? Math.round((income / total) * 100) : 0;
+      const expPct = total ? Math.round((expense / total) * 100) : 0;
+
+      $('incPct').textContent = INR.format(income);
+      $('expPct').textContent = INR.format(expense);
+      $('incRatioPill').textContent = `${incPct}% of flow`;
+      $('expRatioPill').textContent = `${expPct}% of flow`;
+
+      renderSparkline($('incSparkSvg'), transactions.filter(t => t.type === 'income').map(t => t.amount), '--income', 'incSparkGrad');
+      renderSparkline($('expSparkSvg'), transactions.filter(t => t.type === 'expense').map(t => t.amount), '--expense', 'expSparkGrad');
+      renderPulseGraph();
+
+      const savingsRate = income > 0 ? Math.round((bal / income) * 100) : 0;
+      const sBadge = $('savingsBadge');
+      sBadge.textContent = `${savingsRate}% Saved`;
+      sBadge.className = 'badge-pill ' + (bal >= 0 ? 'pos' : 'neg');
+
+      const tip = $('pulseTip');
+      if (!transactions.length) {
+        tip.textContent = 'Add your first transaction to see live cashflow insights.';
+      } else if (bal < 0) {
+        tip.textContent = `Expenses exceed income by ${INR.format(Math.abs(bal))}. Review your top categories in Analytics.`;
+      } else if (savingsRate >= 30) {
+        tip.textContent = `Strong cashflow! You are retaining ${savingsRate}% of your income.`;
+      } else {
+        tip.textContent = `Positive balance of ${INR.format(bal)}. Saving ${savingsRate}% of income so far.`;
+      }
+    }
+
+    function renderDonut() {
+      const svg = $('donutSvg');
+      const legend = $('donutLegend');
+      const expenses = transactions.filter(t => t.type === 'expense');
+      const totalExp = expenses.reduce((s, t) => s + t.amount, 0);
+
+      $('donutCenterLabel').textContent = 'Total Spent';
+      $('donutCenterValue').textContent = INR.format(totalExp);
+
+      const byCat = {};
+      expenses.forEach(t => {
+        const c = t.category || 'Other';
+        byCat[c] = (byCat[c] || 0) + t.amount;
+      });
+
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        svg.innerHTML = `<circle cx="60" cy="60" r="44" fill="none" stroke="var(--glass-border)" stroke-width="14"></circle>`;
+        legend.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem;">Log an expense to unlock category ring visualization.</div>`;
+        return;
+      }
+
+      const r = 44;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      svg.innerHTML = entries.map(([name, val]) => {
+        const pct = val / totalExp;
+        const dash = pct * circ;
+        const col = (CAT_MAP[name] || CAT_MAP.Other).color;
+        const el = `<circle class="donut-seg" data-cat="${escapeHtml(name)}" data-val="${val}" cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" stroke-linecap="butt"></circle>`;
+        offset += dash;
+        return el;
+      }).join('');
+
+      legend.innerHTML = entries.slice(0, 5).map(([name, val]) => {
+        const cat = CAT_MAP[name] || CAT_MAP.Other;
+        const pct = Math.round((val / totalExp) * 100);
+        return `
+          <div class="legend-row" data-cat="${escapeHtml(name)}">
+            <span class="legend-left"><span class="legend-dot" style="background:${cat.color}"></span><span class="cat-inline" style="color:var(--accent-1)">${cat.icon}</span> ${escapeHtml(name)}</span>
+            <span class="tabular" style="font-weight:700;">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      svg.querySelectorAll('.donut-seg').forEach(seg => {
+        seg.addEventListener('mouseenter', () => {
+          seg.setAttribute('stroke-width', '17');
+          $('donutCenterLabel').textContent = seg.dataset.cat;
+          $('donutCenterValue').textContent = INR.format(Number(seg.dataset.val));
+        });
+        seg.addEventListener('mouseleave', () => {
+          seg.setAttribute('stroke-width', '14');
+          $('donutCenterLabel').textContent = 'Total Spent';
+          $('donutCenterValue').textContent = INR.format(totalExp);
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-graph-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        analyticsGraphMode = btn.dataset.graphMode;
+        document.querySelectorAll('[data-graph-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        renderAnalytics();
+      });
+    });
+
+    window.addEventListener('et:themechange', () => {
+      if ($('page-analytics').classList.contains('active')) renderAnalytics();
+    });
+
+    function formatAxisRupee(v) {
+      if (v >= 100000) return '₹' + (v / 100000).toFixed(1) + 'L';
+      if (v >= 1000) return '₹' + (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k';
+      return '₹' + Math.round(v);
+    }
+
+    function showGraphTip(xPct, yPx, html) {
+      const tip = $('graphTooltip');
+      tip.innerHTML = html;
+      tip.style.left = Math.min(Math.max(xPct, 12), 88) + '%';
+      tip.style.top = Math.max(yPx, 48) + 'px';
+      tip.classList.add('visible');
+    }
+
+    function hideGraphTip() {
+      $('graphTooltip').classList.remove('visible');
+    }
+
+    function renderAreaGraph(expenses, accent1, accent2) {
+      const svg = $('analyticsSvg');
+      const xLabels = $('graphXLabels');
+      const W = 760, H = 290;
+      const pad = { top: 26, right: 26, bottom: 32, left: 64 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      const ptsData = expenses.length === 1
+        ? [{ text: 'Baseline', category: 'Start', date: expenses[0].date, amount: 0 }, expenses[0]]
+        : expenses;
+
+      const maxVal = Math.max(...ptsData.map(p => p.amount), 100);
+      const stepX = cw / Math.max(ptsData.length - 1, 1);
+
+      const coords = ptsData.map((p, i) => ({
+        x: pad.left + i * stepX,
+        y: pad.top + ch - (p.amount / maxVal) * ch,
+        data: p
+      }));
+
+      // Smooth cubic Bezier path
+      let lineD = `M ${coords[0].x} ${coords[0].y}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i];
+        const p1 = coords[i + 1];
+        const cx = (p0.x + p1.x) / 2;
+        lineD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      const areaD = `${lineD} L ${coords[coords.length - 1].x} ${pad.top + ch} L ${coords[0].x} ${pad.top + ch} Z`;
+
+      const ticks = 4;
+      let gridSvg = '';
+      for (let t = 0; t <= ticks; t++) {
+        const val = (maxVal / ticks) * t;
+        const y = pad.top + ch - (t / ticks) * ch;
+        gridSvg += `<line class="graph-gridline" x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}"/>`;
+        gridSvg += `<text class="graph-axis-text" x="${pad.left - 10}" y="${y + 4}" text-anchor="end">${formatAxisRupee(val)}</text>`;
+      }
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="areaFillGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${accent1}" stop-opacity="0.46"/>
+            <stop offset="65%" stop-color="${accent2}" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="${accent2}" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="lineStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${accent1}"/>
+            <stop offset="100%" stop-color="${accent2}"/>
+          </linearGradient>
+        </defs>
+        ${gridSvg}
+        <line id="crosshairLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + ch}" stroke="${accent1}" stroke-opacity="0" stroke-dasharray="3 3" stroke-width="1.5"/>
+        <path d="${areaD}" fill="url(#areaFillGrad)"/>
+        <path d="${lineD}" fill="none" stroke="url(#lineStrokeGrad)" stroke-width="3.2" stroke-linecap="round"/>
+        ${coords.map((c, idx) => `
+          <g class="graph-pt" data-idx="${idx}">
+            <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent" style="cursor:pointer"/>
+            <circle class="graph-node" cx="${c.x}" cy="${c.y}" r="5" fill="${accent1}" stroke="#fff" stroke-width="2"/>
+          </g>
+        `).join('')}
+      `;
+
+      xLabels.style.gridTemplateColumns = `repeat(${coords.length}, minmax(0, 1fr))`;
+      xLabels.innerHTML = coords.map(c => {
+        const cat = CAT_MAP[c.data.category] || CAT_MAP.Other;
+        return `
+          <div class="graph-x-chip">
+            <span style="color:var(--accent-1);display:inline-flex">${c.data.category === 'Start' ? '' : cat.icon}</span>
+            <span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.data.text)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const cross = svg.querySelector('#crosshairLine');
+      svg.querySelectorAll('.graph-pt').forEach(pt => {
+        const c = coords[Number(pt.dataset.idx)];
+        const node = pt.querySelector('.graph-node');
+        pt.addEventListener('mouseenter', () => {
+          node.setAttribute('r', '8');
+          cross.setAttribute('x1', c.x);
+          cross.setAttribute('x2', c.x);
+          cross.setAttribute('stroke-opacity', '0.75');
+          const cat = CAT_MAP[c.data.category] || CAT_MAP.Other;
+          showGraphTip(
+            (c.x / W) * 100,
+            c.y,
+            `<div style="display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:2px;">
+               <span style="color:var(--accent-1);display:inline-flex">${cat.icon}</span>
+               <span>${escapeHtml(c.data.text)}</span>
+             </div>
+             <div style="color:var(--text-secondary);font-size:0.75rem;">${escapeHtml(c.data.category)} · ${escapeHtml(c.data.date)}</div>
+             <div class="tabular" style="color:var(--expense);font-weight:800;margin-top:3px;">${INR.format(c.data.amount)}</div>`
+          );
+        });
+        pt.addEventListener('mouseleave', () => {
+          node.setAttribute('r', '5');
+          cross.setAttribute('stroke-opacity', '0');
+          hideGraphTip();
+        });
+      });
+    }
+
+    function renderBarGraph(sorted, totalExp, accent1, accent2) {
+      const svg = $('analyticsSvg');
+      const xLabels = $('graphXLabels');
+      const W = 760, H = 290;
+      const pad = { top: 28, right: 26, bottom: 18, left: 64 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      const maxVal = Math.max(...sorted.map(([, v]) => v), 100);
+      const ticks = 4;
+      let gridSvg = '';
+      for (let t = 0; t <= ticks; t++) {
+        const val = (maxVal / ticks) * t;
+        const y = pad.top + ch - (t / ticks) * ch;
+        gridSvg += `<line class="graph-gridline" x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}"/>`;
+        gridSvg += `<text class="graph-axis-text" x="${pad.left - 10}" y="${y + 4}" text-anchor="end">${formatAxisRupee(val)}</text>`;
+      }
+
+      const slotW = cw / sorted.length;
+      const barW = Math.min(72, slotW * 0.56);
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="barThemeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${accent1}"/>
+            <stop offset="100%" stop-color="${accent2}" stop-opacity="0.55"/>
+          </linearGradient>
+        </defs>
+        ${gridSvg}
+        ${sorted.map(([name, val], i) => {
+          const h = Math.max((val / maxVal) * ch, 6);
+          const x = pad.left + i * slotW + (slotW - barW) / 2;
+          const y = pad.top + ch - h;
+          const pct = Math.round((val / totalExp) * 100);
+          return `
+            <g class="graph-bar-group" data-name="${escapeHtml(name)}" data-val="${val}" data-pct="${pct}" data-cx="${x + barW / 2}" data-cy="${y}">
+              <rect class="graph-bar" x="${x}" y="${y}" width="${barW}" height="${h}" rx="10" fill="url(#barThemeGrad)"/>
+              <text class="graph-axis-text" x="${x + barW / 2}" y="${y - 8}" text-anchor="middle">${pct}%</text>
+            </g>
+          `;
+        }).join('')}
+      `;
+
+      xLabels.style.gridTemplateColumns = `repeat(${sorted.length}, minmax(0, 1fr))`;
+      xLabels.innerHTML = sorted.map(([name]) => {
+        const cat = CAT_MAP[name] || CAT_MAP.Other;
+        return `
+          <div class="graph-x-chip">
+            <span style="color:var(--accent-1);display:inline-flex">${cat.icon}</span>
+            <span>${escapeHtml(name)}</span>
+          </div>
+        `;
+      }).join('');
+
+      svg.querySelectorAll('.graph-bar-group').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          const cat = CAT_MAP[g.dataset.name] || CAT_MAP.Other;
+          showGraphTip(
+            (Number(g.dataset.cx) / W) * 100,
+            Number(g.dataset.cy),
+            `<div style="display:flex;align-items:center;gap:6px;font-weight:700;">
+               <span style="color:var(--accent-1);display:inline-flex">${cat.icon}</span>
+               <span>${escapeHtml(g.dataset.name)}</span>
+             </div>
+             <div class="tabular" style="color:var(--accent-1);font-weight:800;margin-top:3px;">${INR.format(Number(g.dataset.val))} (${g.dataset.pct}%)</div>`
+          );
+        });
+        g.addEventListener('mouseleave', hideGraphTip);
+      });
+    }
+
+    function renderAnalytics() {
+      const expenses = transactions.filter(t => t.type === 'expense');
+      const totalExp = expenses.reduce((s, t) => s + t.amount, 0);
+      hideGraphTip();
+
+      if (!expenses.length) {
+        $('topCatValue').textContent = '—';
+        $('topCatShare').textContent = 'No expenses yet';
+        $('avgExpValue').textContent = INR.format(0);
+        $('maxExpValue').textContent = INR.format(0);
+        $('maxExpLabel').textContent = '—';
+        $('analyticsSvg').innerHTML = `<text x="380" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="14" font-family="var(--font-sans)">Add expenses to plot your interactive analytics graph</text>`;
+        $('graphXLabels').innerHTML = '';
+        return;
+      }
+
+      const byCat = {};
+      expenses.forEach(t => {
+        const c = t.category || 'Other';
+        byCat[c] = (byCat[c] || 0) + t.amount;
+      });
+      const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const [topName, topVal] = sorted[0];
+      const topCat = CAT_MAP[topName] || CAT_MAP.Other;
+
+      $('topCatValue').innerHTML = `<span class="cat-inline"><span style="color:var(--accent-1);display:inline-flex">${topCat.icon}</span> ${escapeHtml(topName)}</span>`;
+      $('topCatShare').textContent = `${Math.round((topVal / totalExp) * 100)}% of spending`;
+      $('avgExpValue').textContent = INR.format(totalExp / expenses.length);
+
+      const largest = expenses.reduce((m, t) => (t.amount > m.amount ? t : m), expenses[0]);
+      $('maxExpValue').textContent = INR.format(largest.amount);
+      $('maxExpLabel').textContent = `${largest.text} (${largest.category})`;
+
+      const cs = getComputedStyle(document.documentElement);
+      const accent1 = cs.getPropertyValue('--accent-1').trim() || '#60a5fa';
+      const accent2 = cs.getPropertyValue('--accent-2').trim() || '#c084fc';
+
+      if (analyticsGraphMode === 'bar') {
+        renderBarGraph(sorted, totalExp, accent1, accent2);
+      } else {
+        renderAreaGraph(expenses, accent1, accent2);
+      }
+    }
+
+    function saveAndRender() {
+      localStorage.setItem(storeKey, JSON.stringify(transactions));
+      renderList();
+      renderDashList();
+      renderSummary();
+      renderDonut();
+      renderAnalytics();
+    }
+
+    updateAvatars();
+    loadProfile();
+    saveAndRender();
+  })();
+  </script>
+</body>
+</html>
