@@ -556,6 +556,38 @@ input[type="password"]::-ms-clear {
   margin-bottom: 0;
 }
 
+@media (max-width: 760px) {
+  .fx-sep,
+  .fx-cursor-label {
+    display: none;
+  }
+  .fx-pill {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    max-width: 140px;
+  }
+  .fx-theme-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fx-popover {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fx-cursor-section {
+    display: none;
+  }
+}
+
 .fx-option {
   display: flex;
   align-items: center;

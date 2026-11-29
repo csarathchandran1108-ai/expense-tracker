@@ -228,9 +228,9 @@
       <div class="fx-controls">
         <button type="button" class="fx-pill" id="fxTrigger" aria-expanded="false" aria-label="Customize Theme & Cursor">
           <span class="swatch-dot"></span>
-          <span data-current-theme-label>Executive Slate</span>
-          <span style="opacity:0.45">·</span>
-          <span data-current-cursor-label>Spotlight</span>
+          <span class="fx-theme-label" data-current-theme-label>Executive Slate</span>
+          <span class="fx-sep" style="opacity:0.45">·</span>
+          <span class="fx-cursor-label" data-current-cursor-label>Spotlight</span>
         </button>
         <div class="fx-popover" id="fxPopover">
           <div class="fx-section-title">Glass Theme</div>
@@ -242,14 +242,16 @@
               </button>
             `).join('')}
           </div>
-          <div class="fx-section-title">Interactive Cursor</div>
-          <div class="fx-grid">
-            ${CURSORS.map(c => `
-              <button type="button" class="fx-option" data-cursor-opt="${c.id}">
-                ${c.icon}
-                <span>${c.name}</span>
-              </button>
-            `).join('')}
+          <div class="fx-cursor-section">
+            <div class="fx-section-title">Interactive Cursor</div>
+            <div class="fx-grid">
+              ${CURSORS.map(c => `
+                <button type="button" class="fx-option" data-cursor-opt="${c.id}">
+                  ${c.icon}
+                  <span>${c.name}</span>
+                </button>
+              `).join('')}
+            </div>
           </div>
         </div>
       </div>
